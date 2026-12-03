@@ -1,5 +1,6 @@
 const MAX_URL_LENGTH = 2048;
 const MAX_TIMEOUT_MS = 15_000;
+const MAX_RESPONSE_BYTES = 64 * 1024;
 const LOCAL_HOST_SUFFIXES = [
   ".localhost",
   ".local",
@@ -66,6 +67,30 @@ export function parseWebCheckInput(input) {
   };
 }
 
+async function discardResponseBody(response) {
+  if (response.body === null) {
+    return;
+  }
+
+  const reader = response.body.getReader();
+  let bytesRead = 0;
+
+  try {
+    while (bytesRead < MAX_RESPONSE_BYTES) {
+      const { done, value } = await reader.read();
+      if (done) {
+        return;
+      }
+
+      bytesRead += value.byteLength;
+    }
+
+    await reader.cancel();
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function checkWebEndpoint(input, fetchFunction = globalThis.fetch) {
   const options = parseWebCheckInput(input);
   const controller = new AbortController();
@@ -82,12 +107,9 @@ export async function checkWebEndpoint(input, fetchFunction = globalThis.fetch) 
       referrerPolicy: "no-referrer",
       signal: controller.signal,
     });
+    await discardResponseBody(response);
     const statusCode = response.status;
     const latencyMs = Math.round((performance.now() - startedAt) * 10) / 10;
-
-    if (options.method === "GET") {
-      controller.abort();
-    }
 
     const ok = statusCode === options.expectedStatus;
     return {

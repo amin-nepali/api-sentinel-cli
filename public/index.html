@@ -307,7 +307,7 @@ API Sentinel — 2 endpoints
               </div>
             </div>
             <button type="submit">Check endpoint</button>
-            <p class="checker-note">Direct browser request only: the API must allow CORS. HTTPS, GET/HEAD only; no cookies, credentials, custom headers, request body, proxy, or redirect following. Localhost and IP-literal hosts are blocked.</p>
+            <p class="checker-note">Direct browser request only: the API must allow CORS. HTTPS, GET/HEAD only; no cookies, credentials, custom headers, request body, proxy, or redirect following. Localhost and IP-literal hosts are blocked; response bodies are discarded after at most 64 KiB.</p>
             <p id="checker-result" class="checker-result" role="status" aria-live="polite" aria-atomic="true"></p>
           </form>
         </div>

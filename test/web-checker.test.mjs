@@ -40,7 +40,7 @@ test("sends a direct CORS request without credentials or custom headers", async 
   const result = await checkWebEndpoint(validInput, async (url, options) => {
     requestUrl = url;
     requestOptions = options;
-    return new Response(null, { status: 200 });
+    return new Response("health", { status: 200 });
   });
 
   assert.equal(result.ok, true);
@@ -53,6 +53,7 @@ test("sends a direct CORS request without credentials or custom headers", async 
   assert.equal(requestOptions.referrerPolicy, "no-referrer");
   assert.equal("headers" in requestOptions, false);
   assert.equal("body" in requestOptions, false);
+  assert.equal(requestOptions.signal.aborted, false);
 });
 
 test("reports status mismatches and request timeouts", async () => {
