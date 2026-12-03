@@ -95,7 +95,7 @@ The JSON report includes endpoint names, status codes, latency, pass/fail result
 
 The Vercel landing page includes a browser-based checker for one-off HTTPS `GET` and `HEAD` requests. It displays the HTTP status and response time, and compares the status with the expected code. The request runs directly from your browser; the target API must permit CORS. This does not bypass CORS or use a server-side proxy. Response bodies are discarded without inspection after at most 64 KiB.
 
-For safety, the web checker sends no cookies, credentials, custom headers, or request body; it does not follow redirects and rejects IP-literal and obvious local hostnames. Use the CLI for authenticated APIs, HTTP endpoints, body-content checks, or CI workflows.
+For safety, the web checker sends no cookies, credentials, custom headers, or request body; it does not follow redirects and rejects IP-literal and obvious local hostnames. Avoid URLs containing secrets. Use the CLI for authenticated APIs, HTTP endpoints, body-content checks, or CI workflows.
 
 ## Deploy the landing page to Vercel
 
