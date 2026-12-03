@@ -90,6 +90,12 @@ npm test
 
 The JSON report includes endpoint names, status codes, latency, pass/fail results, and a summary. It deliberately omits configured URLs and headers.
 
+## Deploy the landing page to Vercel
+
+This project is a Node.js CLI, not a hosted API-monitoring service. Vercel serves the static project landing page in `public/`; the CLI itself runs locally or in CI. The included `vercel.json` runs `npm run build` and sets `public` as the output directory.
+
+To deploy, import this repository into Vercel and use the repository root as the project root. Vercel will use the build and output settings from `vercel.json`. The build compiles the CLI and publishes `public/index.html` as the website.
+
 ## Suggested GitHub topics
 
 `api-monitoring`, `health-check`, `cli`, `typescript`, `nodejs`, `devops`, `uptime`

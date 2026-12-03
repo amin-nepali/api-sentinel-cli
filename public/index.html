@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="API Sentinel is a lightweight CLI for checking HTTP endpoint health, response status, latency, and body content.">
+    <meta name="theme-color" content="#0b1020">
+    <title>API Sentinel — Know when your endpoints are healthy</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #0b1020;
+        color: #edf2ff;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --muted: #aab6d3;
+        --line: #25304b;
+        --accent: #76e4bd;
+        --panel: #111a2e;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        line-height: 1.6;
+      }
+
+      a { color: inherit; }
+
+      .shell {
+        width: min(1080px, calc(100% - 40px));
+        margin: 0 auto;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 76px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 10px;
+        color: #07140f;
+        background: var(--accent);
+        font-size: 19px;
+        font-weight: 900;
+      }
+
+      nav { display: flex; gap: 22px; }
+      nav a { color: var(--muted); font-size: 14px; text-decoration: none; }
+      nav a:hover, nav a:focus-visible { color: var(--accent); }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+        gap: 56px;
+        align-items: center;
+        padding: 92px 0 78px;
+      }
+
+      .eyebrow {
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 680px;
+        margin: 18px 0;
+        font-size: clamp(42px, 6vw, 68px);
+        letter-spacing: -0.055em;
+        line-height: 1.04;
+      }
+
+      .hero p, .section-intro {
+        max-width: 590px;
+        color: var(--muted);
+        font-size: 18px;
+      }
+
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+      .button {
+        display: inline-flex;
+        min-height: 46px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 18px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .button-primary { border-color: var(--accent); color: #07140f; background: var(--accent); }
+      .button:hover { transform: translateY(-1px); }
+
+      .terminal {
+        overflow: hidden;
+        border: 1px solid #2a3855;
+        border-radius: 14px;
+        background: #080d18;
+        box-shadow: 0 24px 80px rgb(0 0 0 / 28%);
+      }
+
+      .terminal-bar {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .dot { width: 9px; height: 9px; border-radius: 50%; background: #60708e; }
+      .terminal-label { margin-left: 8px; color: var(--muted); font-size: 12px; }
+      pre { overflow-x: auto; margin: 0; padding: 22px; color: #dce6fa; font-size: 13px; line-height: 1.8; }
+      .ok { color: var(--accent); }
+      .dim { color: #8392b1; }
+
+      section { padding: 54px 0; border-top: 1px solid var(--line); }
+      h2 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 38px); letter-spacing: -0.04em; }
+      .section-intro { margin: 0 0 28px; font-size: 16px; }
+
+      .features {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+
+      .card {
+        min-height: 150px;
+        padding: 21px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+      }
+
+      .card h3 { margin: 0 0 7px; font-size: 16px; }
+      .card p { margin: 0; color: var(--muted); font-size: 14px; }
+      .install { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+      .install pre { border: 1px solid var(--line); border-radius: 12px; background: #080d18; }
+      footer { padding: 25px 0 35px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+      footer a { color: var(--accent); text-decoration: none; }
+
+      @media (max-width: 760px) {
+        .hero { grid-template-columns: 1fr; gap: 34px; padding: 68px 0 54px; }
+        .features { grid-template-columns: 1fr; }
+        .install { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 480px) {
+        .shell { width: min(100% - 28px, 1080px); }
+        nav { gap: 12px; }
+        nav a { font-size: 12px; }
+        .hero p { font-size: 16px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="shell">
+      <a class="brand" href="#" aria-label="API Sentinel home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>API Sentinel</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/amin-nepali/api-sentinel-cli">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="shell hero">
+        <div>
+          <div class="eyebrow">Small CLI. Clear signals.</div>
+          <h1>Know when your APIs are healthy.</h1>
+          <p>Check status codes, response content, and latency from one simple YAML config. Run it locally or make it a reliable gate in your CI pipeline.</p>
+          <div class="actions">
+            <a class="button button-primary" href="#install">Get started</a>
+            <a class="button" href="https://github.com/amin-nepali/api-sentinel-cli">View source</a>
+          </div>
+        </div>
+
+        <div class="terminal" aria-label="Example API Sentinel terminal output">
+          <div class="terminal-bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="terminal-label">api-sentinel</span>
+          </div>
+          <pre><span class="dim">$</span> api-sentinel --config checks.yml
+
+API Sentinel — 2 endpoints
+<span class="ok">PASS</span>  Public API  HTTP 200  82.4 ms
+<span class="ok">PASS</span>  Readiness    HTTP 200  12.1 ms
+
+2 passed, 0 failed (91.8 ms total)</pre>
+        </div>
+      </div>
+
+      <section id="features">
+        <div class="shell">
+          <h2>Health checks that fit your workflow.</h2>
+          <p class="section-intro">No hosted account or monitoring dashboard required. Configure the checks you care about and run them wherever Node.js runs.</p>
+          <div class="features">
+            <article class="card">
+              <h3>Status and content checks</h3>
+              <p>Accept specific HTTP codes and optionally verify expected text in the response.</p>
+            </article>
+            <article class="card">
+              <h3>Latency and timeouts</h3>
+              <p>Set response-time thresholds and per-endpoint timeouts to catch slow or stuck services.</p>
+            </article>
+            <article class="card">
+              <h3>CI-friendly output</h3>
+              <p>Get readable terminal results or JSON, with a nonzero exit code when a check fails.</p>
+            </article>
+            <article class="card">
+              <h3>Concurrent checks</h3>
+              <p>Check multiple APIs efficiently while controlling the maximum number of active requests.</p>
+            </article>
+            <article class="card">
+              <h3>Keep credentials out of config</h3>
+              <p>Reference environment variables in request headers; reports omit configured URLs and headers.</p>
+            </article>
+            <article class="card">
+              <h3>Local and open source</h3>
+              <p>Runs as a Node.js CLI. Your checks run from your machine or CI, not from this website.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="install">
+        <div class="shell install">
+          <div>
+            <h2>Run it in minutes.</h2>
+            <p class="section-intro">Install Node.js 20 or newer, add your endpoint checks to YAML, and run the CLI locally or in CI.</p>
+            <a class="button button-primary" href="https://github.com/amin-nepali/api-sentinel-cli#install">Installation guide</a>
+          </div>
+          <pre><span class="dim"># Install dependencies</span>
+npm install
+npm run build
+npm link
+
+<span class="dim"># Run your checks</span>
+api-sentinel --config api-sentinel.yml
+
+<span class="dim"># Machine-readable report</span>
+api-sentinel --config api-sentinel.yml --json</pre>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="shell">Open source under the MIT License · <a href="https://github.com/amin-nepali/api-sentinel-cli">GitHub repository</a></div>
+    </footer>
+  </body>
+</html>
