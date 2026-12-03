@@ -147,6 +147,59 @@
         gap: 14px;
       }
 
+      .web-tool {
+        display: grid;
+        grid-template-columns: minmax(0, 0.8fr) minmax(320px, 1.2fr);
+        gap: 30px;
+        align-items: start;
+      }
+
+      .checker-form {
+        display: grid;
+        gap: 14px;
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+      }
+
+      .checker-form label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+      .checker-form input, .checker-form select {
+        width: 100%;
+        min-height: 43px;
+        padding: 9px 11px;
+        border: 1px solid #354361;
+        border-radius: 7px;
+        color: #edf2ff;
+        background: #080d18;
+        font: inherit;
+        font-size: 14px;
+      }
+
+      .checker-form input:focus, .checker-form select:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .checker-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .checker-form button {
+        min-height: 45px;
+        border: 0;
+        border-radius: 8px;
+        color: #07140f;
+        background: var(--accent);
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .checker-form button:disabled { cursor: wait; opacity: 0.65; }
+      .checker-note { margin: 0; color: var(--muted); font-size: 12px; }
+      .checker-result { min-height: 24px; margin: 0; font-size: 14px; font-weight: 700; }
+      .checker-result[data-state="success"] { color: var(--accent); }
+      .checker-result[data-state="error"] { color: #ff9a9a; }
+      .checker-result[data-state="running"] { color: #c9d5ef; }
+
       .card {
         min-height: 150px;
         padding: 21px;
@@ -165,6 +218,7 @@
       @media (max-width: 760px) {
         .hero { grid-template-columns: 1fr; gap: 34px; padding: 68px 0 54px; }
         .features { grid-template-columns: 1fr; }
+        .web-tool { grid-template-columns: 1fr; }
         .install { grid-template-columns: 1fr; }
       }
 
@@ -173,6 +227,7 @@
         nav { gap: 12px; }
         nav a { font-size: 12px; }
         .hero p { font-size: 16px; }
+        .checker-options { grid-template-columns: 1fr; }
       }
     </style>
   </head>
@@ -183,6 +238,7 @@
         <span>API Sentinel</span>
       </a>
       <nav aria-label="Main navigation">
+        <a href="#web-checker">Web checker</a>
         <a href="#features">Features</a>
         <a href="#install">Install</a>
         <a href="https://github.com/amin-nepali/api-sentinel-cli">GitHub</a>
@@ -194,9 +250,9 @@
         <div>
           <div class="eyebrow">Small CLI. Clear signals.</div>
           <h1>Know when your APIs are healthy.</h1>
-          <p>Check status codes, response content, and latency from one simple YAML config. Run it locally or make it a reliable gate in your CI pipeline.</p>
+          <p>Check an HTTPS endpoint in your browser, or use the CLI to validate response content and run reliable checks in CI.</p>
           <div class="actions">
-            <a class="button button-primary" href="#install">Get started</a>
+            <a class="button button-primary" href="#web-checker">Try web checker</a>
             <a class="button" href="https://github.com/amin-nepali/api-sentinel-cli">View source</a>
           </div>
         </div>
@@ -216,10 +272,51 @@ API Sentinel — 2 endpoints
         </div>
       </div>
 
+      <section id="web-checker">
+        <div class="shell web-tool">
+          <div>
+            <div class="eyebrow">Browser-based check</div>
+            <h2>Check an HTTPS API here.</h2>
+            <p class="section-intro">Send one GET or HEAD request directly from this browser and see the HTTP status and response time.</p>
+          </div>
+          <form id="checker-form" class="checker-form">
+            <div>
+              <label for="checker-url">HTTPS endpoint URL</label>
+              <input id="checker-url" name="url" type="url" inputmode="url" autocomplete="url" maxlength="2048" placeholder="https://api.github.com/rate_limit" required>
+            </div>
+            <div class="checker-options">
+              <div>
+                <label for="checker-method">Method</label>
+                <select id="checker-method" name="method">
+                  <option value="GET">GET</option>
+                  <option value="HEAD">HEAD</option>
+                </select>
+              </div>
+              <div>
+                <label for="checker-status">Expected status</label>
+                <input id="checker-status" name="expectedStatus" type="number" min="100" max="599" step="1" value="200" required>
+              </div>
+              <div>
+                <label for="checker-timeout">Timeout</label>
+                <select id="checker-timeout" name="timeoutMs">
+                  <option value="3000">3 seconds</option>
+                  <option value="5000" selected>5 seconds</option>
+                  <option value="10000">10 seconds</option>
+                  <option value="15000">15 seconds</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit">Check endpoint</button>
+            <p class="checker-note">Direct browser request only: the API must allow CORS. HTTPS, GET/HEAD only; no cookies, credentials, custom headers, request body, proxy, or redirect following. Localhost and IP-literal hosts are blocked.</p>
+            <p id="checker-result" class="checker-result" role="status" aria-live="polite" aria-atomic="true"></p>
+          </form>
+        </div>
+      </section>
+
       <section id="features">
         <div class="shell">
           <h2>Health checks that fit your workflow.</h2>
-          <p class="section-intro">No hosted account or monitoring dashboard required. Configure the checks you care about and run them wherever Node.js runs.</p>
+          <p class="section-intro">Use the browser for a quick check, or configure the CLI for detailed checks in local development and CI.</p>
           <div class="features">
             <article class="card">
               <h3>Status and content checks</h3>
@@ -242,8 +339,8 @@ API Sentinel — 2 endpoints
               <p>Reference environment variables in request headers; reports omit configured URLs and headers.</p>
             </article>
             <article class="card">
-              <h3>Local and open source</h3>
-              <p>Runs as a Node.js CLI. Your checks run from your machine or CI, not from this website.</p>
+              <h3>Browser and CLI</h3>
+              <p>The web checker makes a direct browser request; the CLI runs locally or in CI with richer configuration.</p>
             </article>
           </div>
         </div>
@@ -273,5 +370,6 @@ api-sentinel --config api-sentinel.yml --json</pre>
     <footer>
       <div class="shell">Open source under the MIT License · <a href="https://github.com/amin-nepali/api-sentinel-cli">GitHub repository</a></div>
     </footer>
+    <script type="module" src="/checker.js"></script>
   </body>
 </html>

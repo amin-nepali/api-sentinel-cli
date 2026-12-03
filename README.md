@@ -8,6 +8,7 @@ A small, dependency-light command-line tool for checking HTTP endpoints before d
 - Configure HTTP methods, headers, expected status codes, response text, timeouts, and latency limits.
 - Expand `${ENV_VAR}` references in header values so credentials stay out of config files.
 - Print concise terminal results or machine-readable JSON.
+- Use the static web checker for one-off HTTPS GET/HEAD status checks from a browser.
 - Use in CI with exit code `0` for all checks passing, `1` for failed endpoint checks, and `2` for invalid arguments or configuration.
 - Send requests only to the URLs you configure; no account, telemetry, or hosted service is required.
 
@@ -89,6 +90,12 @@ npm test
 ```
 
 The JSON report includes endpoint names, status codes, latency, pass/fail results, and a summary. It deliberately omits configured URLs and headers.
+
+## Web checker
+
+The Vercel landing page includes a browser-based checker for one-off HTTPS `GET` and `HEAD` requests. It displays the HTTP status and response time, and compares the status with the expected code. The request runs directly from your browser; the target API must permit CORS. This does not bypass CORS or use a server-side proxy.
+
+For safety, the web checker sends no cookies, credentials, custom headers, or request body; it does not follow redirects and rejects IP-literal and obvious local hostnames. Use the CLI for authenticated APIs, HTTP endpoints, body-content checks, or CI workflows.
 
 ## Deploy the landing page to Vercel
 
