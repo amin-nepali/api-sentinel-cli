@@ -1,0 +1,26 @@
+{
+  "name": "api-sentinel-cli",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A lightweight CLI for checking HTTP endpoint health and latency.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "api-sentinel": "dist/src/cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "check": "npm test"
+  },
+  "dependencies": {
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "typescript": "^5.8.3"
+  }
+}

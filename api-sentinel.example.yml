@@ -1,0 +1,12 @@
+concurrency: 5
+timeoutMs: 5000
+maxLatencyMs: 1500
+
+endpoints:
+  - name: Example health endpoint
+    url: https://api.example.com/health
+    method: GET
+    expectedStatus: [200]
+    bodyContains: '"status":"ok"'
+    headers:
+      Authorization: "Bearer ${API_TOKEN}"
